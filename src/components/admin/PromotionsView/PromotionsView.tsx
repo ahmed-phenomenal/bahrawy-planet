@@ -352,7 +352,8 @@ export default function PromotionsView({
   };
 
   const needle = q.trim().toLowerCase();
-  const ofType = items.filter((i) => i.type === type);
+  // Out-of-stock items (0 copies) are hidden from this list. They still show in Stock.
+  const ofType = items.filter((i) => i.type === type && i.stock > 0);
   const shown = ofType
     .filter(
       (i) =>
