@@ -9,6 +9,12 @@ import {
   Trash2,
   UserPlus,
 } from "lucide-react";
+import {
+  DEFAULT_DEPARTMENT,
+  EMPLOYEE_ROLES,
+  HEAD_ROLES,
+  isHeadRole,
+} from "@/lib/employeeTypes";
 import "./EmployeesView.css";
 
 export type EmployeeItem = {
@@ -16,6 +22,7 @@ export type EmployeeItem = {
   login_id: string;
   name: string;
   job_title: string | null;
+  department: string | null;
   phone: string | null;
   created_at: string;
 };
@@ -27,8 +34,17 @@ type Credentials = {
   kind: "created" | "reset";
 };
 
-// Same jobs as the backend accepts
-const JOBS = ["Cashier", "Sales Assistant", "Stock Keeper", "Store Manager"];
+// Egyptian mobile: 11 digits starting with 010, 011, 012 or 015
+const PHONE_OK = /^01[0125]\d{8}$/;
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+// Keeps only digits (Arabic digits become normal ones), 11 at most
+function digitsOnly(value: string) {
+  return value
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
+    .replace(/\D/g, "")
+    .slice(0, 11);
+}
 
 // The browser talks to Laravel through the Next.js proxy, which adds the token from the cookie
 async function request<T>(
@@ -46,7 +62,7 @@ async function request<T>(
   });
 
   if (res.status === 401) {
-    window.location.href = "/login";
+    window.location.href = "/staff-access";
     throw new Error("Please sign in again.");
   }
 
@@ -83,7 +99,8 @@ export default function EmployeesView({
 }) {
   const [employees, setEmployees] = useState<EmployeeItem[]>(initial);
   const [name, setName] = useState("");
-  const [jobTitle, setJobTitle] = useState(JOBS[0]);
+  const [jobTitle, setJobTitle] = useState(EMPLOYEE_ROLES[0]);
+  const [department, setDepartment] = useState(HEAD_ROLES[0]);
   const [phone, setPhone] = useState("");
   const [creds, setCreds] = useState<Credentials | null>(null);
   const [copied, setCopied] = useState("");
@@ -91,6 +108,8 @@ export default function EmployeesView({
     failed ? "Could not load the employees. Is the backend running?" : ""
   );
   const [busy, setBusy] = useState(false);
+
+  const head = isHeadRole(jobTitle);
 
   const copy = async (text: string, key: string) => {
     try {
@@ -102,16 +121,32 @@ export default function EmployeesView({
     }
   };
 
+  const changeRole = (role: string) => {
+    setJobTitle(role);
+    setDepartment(DEFAULT_DEPARTMENT[role] ?? HEAD_ROLES[0]);
+  };
+
   const add = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (phone && !PHONE_OK.test(phone)) {
+      setError("The phone must be 11 digits and start with 010, 011, 012 or 015.");
+      return;
+    }
+
     setBusy(true);
 
     try {
       const data = await request<{ employee: EmployeeItem; password: string }>(
         "",
         "POST",
-        { name: name.trim(), job_title: jobTitle, phone: phone.trim() || null }
+        {
+          name: name.trim(),
+          job_title: jobTitle,
+          department: head ? null : department,
+          phone: phone || null,
+        }
       );
 
       setEmployees((prev) => [...prev, data.employee]);
@@ -123,7 +158,7 @@ export default function EmployeesView({
       });
       setName("");
       setPhone("");
-      setJobTitle(JOBS[0]);
+      changeRole(EMPLOYEE_ROLES[0]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -214,15 +249,40 @@ export default function EmployeesView({
                 id="ev-role"
                 className="adm-input"
                 value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
+                onChange={(e) => changeRole(e.target.value)}
               >
-                {JOBS.map((job) => (
+                {EMPLOYEE_ROLES.map((job) => (
                   <option key={job} value={job}>
                     {job}
                   </option>
                 ))}
               </select>
             </div>
+
+            {head ? (
+              <p className="ev-hint">
+                {jobTitle} is a head role, so this employee is added under{" "}
+                <strong>Admin</strong>.
+              </p>
+            ) : (
+              <div className="adm-field">
+                <label className="adm-label" htmlFor="ev-dept">
+                  Department
+                </label>
+                <select
+                  id="ev-dept"
+                  className="adm-input"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                >
+                  {HEAD_ROLES.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="adm-field">
               <label className="adm-label" htmlFor="ev-phone">
@@ -231,11 +291,13 @@ export default function EmployeesView({
               <input
                 id="ev-phone"
                 type="tel"
+                inputMode="numeric"
+                autoComplete="off"
                 className="adm-input"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(digitsOnly(e.target.value))}
                 placeholder="01xxxxxxxxx"
-                maxLength={20}
+                maxLength={11}
               />
             </div>
 
@@ -310,6 +372,7 @@ export default function EmployeesView({
                 <th>Name</th>
                 <th>Role</th>
                 <th>Phone</th>
+                <th>Department</th>
                 <th>Added</th>
                 <th aria-label="Actions" />
               </tr>
@@ -317,7 +380,7 @@ export default function EmployeesView({
             <tbody>
               {employees.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="ev-empty">
+                  <td colSpan={7} className="ev-empty">
                     No employees yet.
                   </td>
                 </tr>
@@ -332,6 +395,7 @@ export default function EmployeesView({
                   </td>
                   <td>{x.job_title ?? "-"}</td>
                   <td>{x.phone || "-"}</td>
+                  <td>{x.department ?? "-"}</td>
                   <td>{formatDate(x.created_at)}</td>
                   <td>
                     <div className="ev-actions">

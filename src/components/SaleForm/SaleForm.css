@@ -191,3 +191,61 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Stock numbers: red 0-3, yellow 4-7, green 8+ ===== */
+.sf-qty {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sf-qty.red {
+  color: var(--color-red);
+  background: color-mix(in srgb, var(--color-red) 15%, transparent);
+}
+
+.sf-qty.yellow {
+  color: #ca8a04;
+  background: color-mix(in srgb, #eab308 20%, transparent);
+}
+
+.sf-qty.green {
+  color: #16a34a;
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+}
+
+/* Narrower table on phones, so there is little or no side scrolling */
+@media (max-width: 700px) {
+  .adm-table.sf-narrow {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+
+  .adm-table.sf-narrow th {
+    padding: 8px 6px;
+    font-size: 0.62rem;
+    letter-spacing: 0;
+  }
+
+  .adm-table.sf-narrow td {
+    padding: 8px 6px;
+  }
+
+  .adm-table.sf-narrow td:first-child {
+    max-width: 105px;
+    word-break: break-word;
+  }
+
+  .sf-qty {
+    min-width: 0;
+    padding: 2px 8px;
+  }
+
+  .sf-sell {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+  }
+}

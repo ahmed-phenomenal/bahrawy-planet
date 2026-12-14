@@ -97,6 +97,112 @@
   color: #16a34a;
 }
 
+/* ---------- Many images ---------- */
+.promo-pics-label {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.promo-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.promo-thumb {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+}
+
+.promo-thumb.main {
+  border-color: var(--color-accent);
+}
+
+.promo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.promo-thumb-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--gradient-brand);
+}
+
+.promo-thumb-btn {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.7);
+  cursor: pointer;
+}
+
+.promo-thumb-star {
+  left: 6px;
+}
+
+.promo-thumb.main .promo-thumb-star {
+  background: var(--color-accent);
+}
+
+.promo-thumb-x {
+  right: 6px;
+}
+
+.promo-thumb-x:hover {
+  background: var(--color-red);
+}
+
+.promo-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-muted);
+  background: var(--color-bg);
+  border: 2px dashed var(--color-border);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.promo-add:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.promo-pics-hint {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
 /* ---------- Recently added ---------- */
 .promo-list {
   display: grid;
@@ -148,6 +254,348 @@
 
 .promo-empty {
   color: var(--color-muted);
+}
+
+/* ---------- Product type radios ---------- */
+.promo-tab {
+  position: relative;
+}
+
+.promo-tab input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.promo-tab:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.promo-tab.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Editing banner ---------- */
+.promo-editing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border: 1px solid var(--color-accent);
+}
+
+.promo-danger {
+  color: var(--color-red);
+  background: transparent;
+  border: 1px solid var(--color-red);
+  cursor: pointer;
+}
+
+/* ---------- Category picker (English left, Arabic right) ---------- */
+.promo-cat {
+  position: relative;
+}
+
+.promo-cat-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.promo-cat-en {
+  flex: 1;
+  text-align: left;
+}
+
+.promo-cat-ar {
+  text-align: right;
+}
+
+.promo-cat-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+.promo-cat-opt {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.promo-cat-opt:hover,
+.promo-cat-opt.on {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* ---------- Search / filter / sort ---------- */
+.promo-tools {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.promo-search {
+  position: relative;
+}
+
+.promo-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.promo-search input {
+  padding-left: 38px;
+}
+
+.promo-tools-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ---------- List items ---------- */
+.promo-item-thumb {
+  width: 48px;
+  height: 64px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--color-surface);
+}
+
+.promo-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.promo-item-text h3 {
+  margin: 0 0 4px;
+}
+
+.promo-list li.promo-item-on {
+  border-color: var(--color-accent);
+}
+
+.promo-edit {
+  display: flex;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.promo-edit:hover {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+/* ---------- Product type radios ---------- */
+.promo-tab {
+  position: relative;
+}
+
+.promo-tab input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.promo-tab:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.promo-tab.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Editing banner ---------- */
+.promo-editing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border: 1px solid var(--color-accent);
+}
+
+.promo-danger {
+  color: var(--color-red);
+  background: transparent;
+  border: 1px solid var(--color-red);
+  cursor: pointer;
+}
+
+/* ---------- Category picker (English left, Arabic right) ---------- */
+.promo-cat {
+  position: relative;
+}
+
+.promo-cat-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.promo-cat-en {
+  flex: 1;
+  text-align: left;
+}
+
+.promo-cat-ar {
+  text-align: right;
+}
+
+.promo-cat-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+.promo-cat-opt {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.promo-cat-opt:hover,
+.promo-cat-opt.on {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* ---------- Search / filter / sort ---------- */
+.promo-tools {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.promo-search {
+  position: relative;
+}
+
+.promo-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.promo-search input {
+  padding-left: 38px;
+}
+
+.promo-tools-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ---------- List items ---------- */
+.promo-item-thumb {
+  width: 48px;
+  height: 64px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--color-surface);
+}
+
+.promo-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.promo-item-text h3 {
+  margin: 0 0 4px;
+}
+
+.promo-list li.promo-item-on {
+  border-color: var(--color-accent);
+}
+
+.promo-edit {
+  display: flex;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.promo-edit:hover {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 @media (max-width: 1100px) {

@@ -178,3 +178,53 @@
     visibility: visible;
   }
 }
+
+/* mobile-fix-v1 */
+.adm-content {
+  min-width: 0;
+}
+
+.adm-content .adm-card {
+  min-width: 0;
+}
+
+.adm-content :is(.dash-grid, .promo-grid, .stk-grid, .ev-top) > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .adm-content .dash-grid,
+  .adm-content .promo-grid,
+  .adm-content .stk-grid,
+  .adm-content .ev-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .adm-root {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .adm-sidebar {
+    max-width: 85vw;
+  }
+
+  .adm-topbar {
+    padding: 0 12px;
+  }
+
+  .adm-topbar-left,
+  .adm-topbar-right {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .adm-content .dash-stats,
+  .adm-content .stk-stats,
+  .adm-content .adm-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

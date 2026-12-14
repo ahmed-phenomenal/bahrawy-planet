@@ -63,7 +63,7 @@ export default function AdminLogin() {
                 name="username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="ID"
+                placeholder="Your ID"
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}

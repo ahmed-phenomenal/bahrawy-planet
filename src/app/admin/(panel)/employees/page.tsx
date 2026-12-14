@@ -25,7 +25,7 @@ export default async function Page() {
   }
 
   // The login expired
-  if (status === 401) redirect("/login");
+  if (status === 401) redirect("/staff-access");
 
   return <EmployeesView initial={employees} failed={status !== 200} />;
 }

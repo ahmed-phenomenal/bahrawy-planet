@@ -73,3 +73,11 @@
   color: #22c55e;
   font-size: 0.9rem;
 }
+
+/* mobile-fix-v1 */
+@media (max-width: 480px) {
+  .fb {
+    margin-top: 36px;
+    padding: 16px;
+  }
+}

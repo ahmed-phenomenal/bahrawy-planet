@@ -135,6 +135,15 @@
   color: #94a3b8;
 }
 
+.footer-contact a {
+  color: inherit;
+  transition: color 0.3s ease;
+}
+
+.footer-contact a:hover {
+  color: #fff;
+}
+
 .footer-contact svg {
   flex-shrink: 0;
   color: var(--color-accent);
@@ -210,5 +219,25 @@
 
   .footer-bottom {
     margin-top: 40px;
+  }
+}
+
+/* mobile-fix-v1 */
+.footer-contact a {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .footer-inner {
+    padding: 48px 16px 20px;
+  }
+
+  .footer-logo span {
+    font-size: 1.25rem;
+  }
+
+  .footer-hours-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
 }

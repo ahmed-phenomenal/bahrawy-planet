@@ -1,7 +1,10 @@
+import type { ProductType } from "@/lib/categories";
+
 export const DELIVERY_FEE = 50;
 
 export type StaffBook = {
   id: number;
+  type: ProductType; // books, gifts, toys, accessories
   title: string;
   author: string;
   category: string;
@@ -11,7 +14,9 @@ export type StaffBook = {
 
 export type SaleRow = {
   id: number;
-  book_id: number;
+  book_id: number | null;
+  product_id?: number | null;
+  type?: ProductType;
   title: string | null;
   quantity: number;
   unit_price: number;
@@ -50,11 +55,27 @@ export const EMPTY_SUMMARY: SalesSummary = {
 export function toStaffBook(b: any): StaffBook {
   return {
     id: Number(b.id),
+    type: "books",
     title: String(b.title ?? ""),
     author: String(b.author ?? ""),
     category: b.category?.name ?? "",
     price: Number(b.price ?? 0),
     stock: Number(b.stock_quantity ?? 0),
+  };
+}
+
+// Bags & gifts, toys and accessories have no author or category
+export function toStaffProduct(p: any): StaffBook {
+  const type: ProductType =
+    p.type === "toys" || p.type === "accessories" ? p.type : "gifts";
+  return {
+    id: Number(p.id),
+    type,
+    title: String(p.title ?? ""),
+    author: "",
+    category: "",
+    price: Number(p.price ?? 0),
+    stock: Number(p.stock_quantity ?? 0),
   };
 }
 

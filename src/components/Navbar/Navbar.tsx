@@ -2,26 +2,37 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, ShoppingCart, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
-import SectionLink from "@/components/SectionLink/SectionLink";
 import { useLang } from "@/components/LangProvider/LangProvider";
 import { PENDING_KEY, scrollToSection } from "@/lib/scroll";
 import "./Navbar.css";
+import "./NavbarAuth.css";
 
-const links = [
-  { id: "home" },
-  { id: "about" },
-  { id: "books" },
-  { id: "footer" },
-] as const;
+export type NavCustomer = { name: string; cartCount: number };
 
-export default function Navbar() {
+export default function Navbar({ customer }: { customer: NavCustomer | null }) {
   const { lang, t, setLang } = useLang();
   const [open, setOpen] = useState(false);
-  const [activeId, setActiveId] = useState("home");
+  const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
+
+  // After logging in the visitor returns to the page he was on
+  const nextQuery =
+    pathname && pathname !== "/" && pathname !== "/login" && pathname !== "/signup"
+      ? `?next=${encodeURIComponent(pathname)}`
+      : "";
+
+  const logout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await fetch("/api/customer/auth/logout", { method: "POST" });
+    } catch {}
+    window.location.assign("/");
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -38,7 +49,7 @@ export default function Navbar() {
     };
   }, [open]);
 
-  // Coming from another page (like a book page): scroll to the chosen section
+  // A SectionLink on another page asked to scroll to a section of "/"
   useEffect(() => {
     if (pathname !== "/") return;
 
@@ -54,34 +65,16 @@ export default function Navbar() {
     return () => clearTimeout(timer);
   }, [pathname]);
 
-  // Highlight the link of the section currently in the middle of the screen
-  useEffect(() => {
-    if (pathname !== "/") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveId(entry.target.id);
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-
-    links.forEach((link) => {
-      const section = document.getElementById(link.id);
-      if (section) observer.observe(section);
-    });
-
-    return () => observer.disconnect();
-  }, [pathname]);
-
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <SectionLink
-          section="home"
+        <Link
+          href="/"
           className="navbar-logo"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setOpen(false);
+            if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
         >
           <Image
             src="/logo.png"
@@ -93,9 +86,18 @@ export default function Navbar() {
           <span className="navbar-name">
             {t.brand.first} <span>{t.brand.second}</span>
           </span>
-        </SectionLink>
+        </Link>
 
         <div className="navbar-right">
+          {customer && (
+            <Link href="/cart" className="navbar-cart" aria-label={t.nav.cart}>
+              <ShoppingCart size={20} />
+              {customer.cartCount > 0 && (
+                <span className="navbar-cart-count">{customer.cartCount}</span>
+              )}
+            </Link>
+          )}
+
           <button
             type="button"
             className="lang-switch"
@@ -123,22 +125,56 @@ export default function Navbar() {
             </button>
 
             <ul>
-              {links.map((link) => (
-                <li key={link.id}>
-                  <SectionLink
-                    section={link.id}
-                    className={`navbar-link ${
-                      pathname === "/" && activeId === link.id ? "active" : ""
-                    }`}
-                    onClick={() => {
-                      setOpen(false);
-                      setActiveId(link.id);
-                    }}
-                  >
-                    {t.nav.links[link.id]}
-                  </SectionLink>
-                </li>
-              ))}
+              <li>
+                <Link
+                  href="/about"
+                  className={`navbar-link ${pathname === "/about" ? "active" : ""}`}
+                  onClick={() => setOpen(false)}
+                >
+                  {t.nav.links.about}
+                </Link>
+              </li>
+
+              {customer ? (
+                <>
+                  <li>
+                    <span className="navbar-user" dir="auto">
+                      {t.nav.hello} {customer.name}
+                    </span>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className="navbar-link navbar-auth-btn"
+                      onClick={logout}
+                      disabled={loggingOut}
+                    >
+                      {t.nav.logout}
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <Link
+                      href={`/login${nextQuery}`}
+                      className="navbar-link"
+                      onClick={() => setOpen(false)}
+                    >
+                      {t.nav.login}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/signup${nextQuery}`}
+                      className="navbar-cta"
+                      onClick={() => setOpen(false)}
+                    >
+                      {t.nav.signup}
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </nav>
 

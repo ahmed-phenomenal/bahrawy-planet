@@ -2,21 +2,33 @@ import { apiFetch } from "@/lib/api";
 import {
   EMPTY_SUMMARY,
   toStaffBook,
+  toStaffProduct,
   type SaleRow,
   type SalesSummary,
   type StaffBook,
 } from "@/lib/saleTypes";
 
-// Every book with its storage count, straight from the database
-export async function loadStaffBooks(): Promise<StaffBook[]> {
+async function loadList(
+  path: string,
+  convert: (row: unknown) => StaffBook
+): Promise<StaffBook[]> {
   try {
-    const res = await apiFetch("/staff/books");
+    const res = await apiFetch(path);
     if (!res.ok) return [];
     const data = await res.json();
-    return Array.isArray(data) ? data.map(toStaffBook) : [];
+    return Array.isArray(data) ? data.map(convert) : [];
   } catch {
     return [];
   }
+}
+
+// Books and the other 3 types (gifts, toys, accessories) with their storage count
+export async function loadStaffBooks(): Promise<StaffBook[]> {
+  const [books, products] = await Promise.all([
+    loadList("/staff/books", toStaffBook),
+    loadList("/staff/products", toStaffProduct),
+  ]);
+  return [...books, ...products];
 }
 
 // query example: "" or "?date=2026-11-22"

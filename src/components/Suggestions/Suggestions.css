@@ -1,0 +1,125 @@
+.sug {
+  padding: 0 0 96px;
+}
+
+.sug-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.sug-title {
+  margin: 0 0 24px;
+  font-family: var(--font-playfair), serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.sug-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.sug-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.45s ease;
+  animation: sug-in 0.6s ease backwards;
+}
+
+.sug-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.sug-card.leaving {
+  opacity: 0;
+  transform: scale(0.92) rotateY(35deg);
+}
+
+.sug-image {
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+
+.sug-image img {
+  object-fit: cover;
+}
+
+.sug-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+
+.sug-cat {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.sug-name {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sug-price {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+@keyframes sug-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tablet / phone: swipe sideways */
+@media (max-width: 900px) {
+  .sug {
+    padding-bottom: 64px;
+  }
+
+  .sug-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 46%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+  }
+
+  .sug-card {
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sug-card {
+    animation: none;
+    transition: none;
+  }
+
+  .sug-card.leaving {
+    transform: none;
+  }
+}

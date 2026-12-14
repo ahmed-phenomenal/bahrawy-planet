@@ -148,3 +148,26 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+/* mobile-fix-v1 */
+@media (max-width: 900px) {
+  .login-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 16px 12px;
+  }
+
+  .login-card {
+    padding: 28px 18px;
+    border-radius: 20px;
+  }
+
+  .login-title {
+    font-size: 1.6rem;
+  }
+}

@@ -11,6 +11,7 @@ export type Session = {
   email: string | null;
   loginId: string | null;
   jobTitle: string | null;
+  department?: string | null;
 };
 
 export async function getToken() {
@@ -41,6 +42,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
       email: user.email ?? null,
       loginId: user.login_id ?? null,
       jobTitle: user.job_title ?? null,
+      department: user.department ?? null,
     };
   } catch {
     return null; // backend unreachable

@@ -31,6 +31,11 @@ import {
   type MovementsPage,
 } from "@/lib/movements";
 import { errorMessage } from "@/lib/saleTypes";
+import { adjustStock } from "@/lib/stockAdjust";
+import ItemTypeRadio, {
+  ITEM_TYPE_LABELS,
+} from "@/components/ItemTypeRadio/ItemTypeRadio";
+import type { ProductType } from "@/lib/categories";
 import { todayStr } from "@/lib/time";
 import "./StockView.css";
 
@@ -64,6 +69,11 @@ const filters: { key: MovementFilter; label: string }[] = [
   { key: "expense", label: "Expenses (-)" },
 ];
 
+// Red: 0 to 3 copies, yellow: 4 to 7, green: 8 or more
+function stockLevel(n: number) {
+  return n <= 3 ? "red" : n <= 7 ? "yellow" : "green";
+}
+
 function movementTitle(m: Movement) {
   return m.kind === "sale" && m.quantity > 1
     ? `${m.title} x${m.quantity}`
@@ -93,15 +103,58 @@ export default function StockView({
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
+  // Only for the "Add Expense" form
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(
     null
   );
+
+  // Books table: numbers come from the database, plus / minus update them at once
+  const [rows, setRows] = useState<StockBook[]>(data?.books ?? []);
+  const [type, setType] = useState<ProductType>("books");
+  const [prevBooks, setPrevBooks] = useState(data?.books);
+  if (prevBooks !== data?.books) {
+    setPrevBooks(data?.books);
+    if (type === "books") setRows(data?.books ?? []);
+  }
+  const [adjBusy, setAdjBusy] = useState<number | null>(null);
+  const [adjError, setAdjError] = useState("");
+  const [itemsLoading, setItemsLoading] = useState(false);
+  const itemsRequest = useRef(0);
+  const typeRef = useRef<ProductType>("books");
+  typeRef.current = type;
+
+  // The inventory rows of one type (books, gifts, toys, accessories)
+  const loadItems = useCallback(async (t: ProductType) => {
+    const id = ++itemsRequest.current;
+    setItemsLoading(true);
+    try {
+      const res = await fetch(`/api/backend/admin/stock/items?type=${t}`, {
+        cache: "no-store",
+      });
+      const body = await res.json().catch(() => null);
+      if (id !== itemsRequest.current) return;
+      if (!res.ok || !Array.isArray(body)) {
+        setAdjError(errorMessage(body));
+        return;
+      }
+      setAdjError("");
+      setRows(body as StockBook[]);
+    } catch {
+      if (id === itemsRequest.current) {
+        setAdjError("Could not reach the server.");
+      }
+    } finally {
+      if (id === itemsRequest.current) setItemsLoading(false);
+    }
+  }, []);
 
   // Money movements: the server sends one page (15 rows) at a time
   const [movements, setMovements] = useState<MovementsPage>(initialMovements);
   const [filter, setFilter] = useState<MovementFilter>("all");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  // Only for the money movements list (kept apart from the expense form)
+  const [moveError, setMoveError] = useState("");
 
   const requestId = useRef(0);
   const lastKey = useRef("1:all");
@@ -124,9 +177,10 @@ export default function StockView({
       const body = await res.json().catch(() => null);
       if (id !== requestId.current) return; // a newer request already started
       if (!res.ok || !body) {
-        setNotice({ ok: false, text: errorMessage(body) });
+        setMoveError(errorMessage(body));
         return;
       }
+      setMoveError("");
       const next = toMovementsPage(body);
       // The page does not exist anymore (the last row of it was deleted): go back one page
       if (next.data.length === 0 && p > next.last_page) {
@@ -136,7 +190,7 @@ export default function StockView({
       setMovements(next);
     } catch {
       if (id === requestId.current) {
-        setNotice({ ok: false, text: "Could not reach the server." });
+        setMoveError("Could not reach the server.");
       }
     } finally {
       if (id === requestId.current) setLoading(false);
@@ -155,20 +209,50 @@ export default function StockView({
   const refresh = useCallback(() => {
     startTransition(() => router.refresh());
     loadMovements(view.current.page, view.current.filter);
-  }, [router, loadMovements]);
+    if (typeRef.current !== "books") loadItems(typeRef.current);
+  }, [router, loadMovements, loadItems]);
 
   // New sales from the employees show up here without pressing anything
   useEffect(() => {
     const timer = setInterval(() => {
       router.refresh();
       loadMovements(view.current.page, view.current.filter);
+      if (typeRef.current !== "books") loadItems(typeRef.current);
     }, 30000);
     return () => clearInterval(timer);
-  }, [router, loadMovements]);
+  }, [router, loadMovements, loadItems]);
 
   const changeFilter = (next: MovementFilter) => {
     setFilter(next);
     setPage(1);
+  };
+
+  const changeType = (next: ProductType) => {
+    if (next === type) return;
+    setType(next);
+    setRows([]);
+    setAdjError("");
+    loadItems(next);
+  };
+
+  const change = async (book: StockBook, sign: 1 | -1) => {
+    if (sign < 0 && book.in_stock <= 0) return;
+    setAdjBusy(book.id);
+    setAdjError("");
+    const result = await adjustStock(book.id, sign, type);
+    setAdjBusy(null);
+    if (!result.ok) {
+      setAdjError(result.message ?? "Something went wrong.");
+      return;
+    }
+    setRows((prev) =>
+      prev.map((b) =>
+        b.id === book.id
+          ? { ...b, in_stock: result.inStock ?? b.in_stock }
+          : b
+      )
+    );
+    router.refresh(); // totals at the top
   };
 
   const addExpense = async (e: FormEvent) => {
@@ -241,7 +325,7 @@ export default function StockView({
     );
   }
 
-  const { summary, books } = data;
+  const { summary } = data;
   const profit = summary.profit;
   const recovered = Math.max(0, Math.min(100, summary.recovered_percent));
 
@@ -356,7 +440,7 @@ export default function StockView({
         </div>
       </div>
 
-      {/* ---------- Money movements ---------- */}
+      {/* ---------- Money movements (from the database) ---------- */}
       <div className="adm-card stk-moves-card">
         <h2 className="adm-card-title">Money Movements</h2>
         <p className="stk-hint">
@@ -379,6 +463,8 @@ export default function StockView({
             </button>
           ))}
         </div>
+
+        {moveError && <p className="stk-error">{moveError}</p>}
 
         {movements.data.length === 0 ? (
           <p className="stk-hint">
@@ -449,50 +535,72 @@ export default function StockView({
       <div className="stk-grid">
         {/* ---------- Books table ---------- */}
         <div className="adm-card">
-          <h2 className="adm-card-title">Books Inventory</h2>
+          <h2 className="adm-card-title">
+            {ITEM_TYPE_LABELS[type]} Inventory
+          </h2>
+
+          <ItemTypeRadio
+            value={type}
+            onChange={changeType}
+            disabled={itemsLoading}
+          />
+
+          {adjError && <p className="stk-error">{adjError}</p>}
 
           <div className="adm-table-wrap">
-            <table className="adm-table">
+            <table className="adm-table stk-table">
               <thead>
                 <tr>
-                  <th>Book</th>
+                  <th>{type === "books" ? "Book" : "Item"}</th>
                   <th>Price</th>
-                  <th>In Storage</th>
+                  <th>Stock</th>
                   <th>Sold</th>
                   <th>Revenue</th>
-                  <th>Stock</th>
                 </tr>
               </thead>
               <tbody>
-                {books.length === 0 && (
+                {rows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="stk-empty">
-                      No books found.
+                    <td colSpan={5} className="stk-empty">
+                      {itemsLoading
+                        ? "Loading..."
+                        : `No ${ITEM_TYPE_LABELS[type].toLowerCase()} found.`}
                     </td>
                   </tr>
                 )}
-                {books.map((b) => (
+                {rows.map((b) => (
                   <tr key={b.id}>
                     <td>
                       <strong>{b.title}</strong>
                     </td>
                     <td>{formatMoney(b.price)}</td>
-                    <td>{b.in_stock}</td>
+                    <td>
+                      <div className="stk-adj">
+                        <button
+                          type="button"
+                          className="stk-adj-btn"
+                          onClick={() => change(b, -1)}
+                          disabled={adjBusy === b.id || b.in_stock <= 0}
+                          aria-label={`Remove 1 from ${b.title}`}
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <span className={`stk-qty ${stockLevel(b.in_stock)}`}>
+                          {b.in_stock}
+                        </span>
+                        <button
+                          type="button"
+                          className="stk-adj-btn"
+                          onClick={() => change(b, 1)}
+                          disabled={adjBusy === b.id}
+                          aria-label={`Add 1 to ${b.title}`}
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
+                    </td>
                     <td>{b.sold}</td>
                     <td>{formatMoney(b.revenue)}</td>
-                    <td>
-                      <span
-                        className={`adm-badge ${
-                          b.in_stock === 0
-                            ? "adm-badge-red"
-                            : b.low_stock
-                            ? "adm-badge-orange"
-                            : "adm-badge-green"
-                        }`}
-                      >
-                        {b.in_stock === 0 ? "Out" : b.low_stock ? "Low" : "OK"}
-                      </span>
-                    </td>
                   </tr>
                 ))}
               </tbody>

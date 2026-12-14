@@ -1,0 +1,98 @@
+.bgal {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+  touch-action: pan-y; /* up and down scrolls the page, sideways is ours */
+  user-select: none;
+}
+
+/* The strip of images: one slide per image, side by side */
+.bgal-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  direction: ltr;
+  will-change: transform;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Arabic: the strip starts from the right */
+.bgal-track.bgal-rtl {
+  direction: rtl;
+}
+
+/* No animation while the finger is moving it */
+.bgal-track.bgal-dragging {
+  transition: none;
+}
+
+.bgal-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.bgal-img {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.bgal-counter {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(5, 10, 28, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.bgal-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  background: rgba(5, 10, 28, 0.55);
+  backdrop-filter: blur(6px);
+  transform: translateY(-50%);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.bgal-btn:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.bgal-left {
+  left: 12px;
+}
+
+.bgal-right {
+  right: 12px;
+}
+
+@media (max-width: 560px) {
+  .bgal-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgal-track {
+    transition: none;
+  }
+}

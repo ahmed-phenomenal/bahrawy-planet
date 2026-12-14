@@ -105,7 +105,38 @@ main {
 
 /* The logo keeps its original colors in both light and dark mode (no filter) */
 
+/* No link in the site is underlined */
+a,
+a:hover,
+a:focus {
+  text-decoration: none;
+}
+
+/* Auth card: form first, then the "or" divider, then Google / Facebook */
+.auth-card {
+  display: flex;
+  flex-direction: column;
+}
+.auth-card .login-form { order: 1; }
+.auth-card .auth-divider { order: 2; }
+.auth-card .auth-social { order: 3; }
+.auth-card .auth-switch { order: 4; }
+
 /* Hide the Next.js dev indicator completely */
 nextjs-portal {
   display: none !important;
+}
+
+/* mobile-fix-v1 */
+html {
+  overflow-x: clip;
+}
+
+/* 16px inputs on phones so iOS does not zoom when a field is focused */
+@media (max-width: 900px) {
+  :root body .adm-input,
+  :root body .fb-input,
+  :root body .login-input-wrap input {
+    font-size: 16px;
+  }
 }

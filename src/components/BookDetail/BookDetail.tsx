@@ -1,14 +1,15 @@
-import Image from "next/image";
 import { ArrowLeft, Star } from "lucide-react";
+import AddToCart from "@/components/AddToCart/AddToCart";
+import BookGallery from "@/components/BookGallery/BookGallery";
 import Reveal from "@/components/Reveal/Reveal";
 import SectionLink from "@/components/SectionLink/SectionLink";
 import type { Book } from "@/data/books";
+import { getCustomer } from "@/lib/customer";
 import {
   formatMoneyL,
   getDict,
   num,
   translateCategory,
-  translateLanguage,
 } from "@/lib/i18n";
 import { getLang } from "@/lib/langServer";
 import "./BookDetail.css";
@@ -16,6 +17,13 @@ import "./BookDetail.css";
 export default async function BookDetail({ book }: { book: Book }) {
   const lang = await getLang();
   const t = getDict(lang);
+  const customer = await getCustomer();
+
+  const images = book.images?.length
+    ? book.images
+    : book.coverUrl
+      ? [book.coverUrl]
+      : [];
 
   // Fields the admin left empty are not shown
   const info = [
@@ -23,10 +31,7 @@ export default async function BookDetail({ book }: { book: Book }) {
       label: t.detail.pages,
       value: book.pages ? num(lang, book.pages, { useGrouping: false }) : "",
     },
-    {
-      label: t.detail.language,
-      value: book.language ? translateLanguage(lang, book.language) : "",
-    },
+
     {
       label: t.detail.year,
       value: book.year ? num(lang, book.year, { useGrouping: false }) : "",
@@ -48,14 +53,7 @@ export default async function BookDetail({ book }: { book: Book }) {
         <div className="detail-grid">
           <Reveal direction="left">
             <div className="detail-image">
-              <Image
-                src={book.coverUrl ?? "/book.jpg"}
-                alt={book.title}
-                fill
-                priority
-                unoptimized={Boolean(book.coverUrl)}
-                sizes="(max-width: 900px) 100vw, 45vw"
-              />
+              <BookGallery images={images} alt={book.title} />
             </div>
           </Reveal>
 
@@ -108,6 +106,10 @@ export default async function BookDetail({ book }: { book: Book }) {
                 </div>
               </Reveal>
             )}
+
+            <Reveal direction="right" delay={500}>
+              <AddToCart bookId={book.id} signedIn={Boolean(customer)} />
+            </Reveal>
           </div>
         </div>
       </div>

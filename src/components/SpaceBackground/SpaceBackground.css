@@ -316,3 +316,77 @@
     animation: none !important;
   }
 }
+
+/* ===== Light mode refinement: calmer sky, planets that stand out (dark mode is untouched) ===== */
+:root:not([data-theme="dark"]) .space-bg {
+  background: radial-gradient(
+      ellipse at 15% 8%,
+      rgba(255, 255, 255, 0.32),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 85% 25%,
+      rgba(199, 210, 254, 0.35),
+      transparent 55%
+    ),
+    linear-gradient(180deg, #7ea6d6 0%, #a3c4e6 50%, #cfe1f2 100%);
+}
+
+:root:not([data-theme="dark"]) .star {
+  box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.7);
+}
+
+:root:not([data-theme="dark"]) .planet-saturn {
+  background: radial-gradient(
+    circle at 30% 28%,
+    #fff4d6,
+    #f7c873 42%,
+    #d98a3d 100%
+  );
+  box-shadow: inset -14px -10px 26px rgba(70, 40, 10, 0.32),
+    0 10px 30px rgba(30, 60, 110, 0.3);
+}
+
+:root:not([data-theme="dark"]) .planet-saturn::after {
+  border-color: rgba(255, 244, 214, 0.85);
+  box-shadow: 0 4px 14px rgba(30, 60, 110, 0.25);
+}
+
+:root:not([data-theme="dark"]) .planet-blue {
+  background: radial-gradient(
+    circle at 30% 28%,
+    #e0f2ff,
+    #4aa3e8 40%,
+    #1f5fa8 100%
+  );
+  box-shadow: inset -10px -8px 22px rgba(10, 30, 80, 0.38),
+    0 8px 26px rgba(30, 60, 110, 0.3);
+}
+
+:root:not([data-theme="dark"]) .planet-violet {
+  background: radial-gradient(
+    circle at 30% 28%,
+    #f1eaff,
+    #a58bf0 45%,
+    #6a4bc4 100%
+  );
+  box-shadow: inset -8px -6px 18px rgba(40, 20, 100, 0.38),
+    0 8px 24px rgba(30, 60, 110, 0.28);
+}
+
+:root:not([data-theme="dark"]) .planet-orange {
+  background: radial-gradient(
+    circle at 30% 28%,
+    #ffe8d2,
+    #ff9a5c 45%,
+    #d4602a 100%
+  );
+  box-shadow: inset -6px -5px 14px rgba(110, 40, 10, 0.38),
+    0 6px 20px rgba(30, 60, 110, 0.28);
+}
+
+:root:not([data-theme="dark"]) .planet-moon {
+  background: radial-gradient(circle at 30% 28%, #ffffff, #e2e8f0 55%, #94a3b8);
+  box-shadow: inset -5px -4px 10px rgba(40, 60, 100, 0.3),
+    0 5px 16px rgba(30, 60, 110, 0.25);
+}

@@ -12,6 +12,7 @@ export type Book = {
   year: number;
   publisher: string;
   coverUrl?: string | null;
+  images?: string[]; // the main image is first
 };
 
 export const books: Book[] = [

@@ -426,3 +426,143 @@
     flex-wrap: wrap;
   }
 }
+
+/* ===== Stock numbers: red 0-3, yellow 4-7, green 8+ ===== */
+.stk-qty {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stk-qty.red {
+  color: var(--color-red);
+  background: color-mix(in srgb, var(--color-red) 15%, transparent);
+}
+
+.stk-qty.yellow {
+  color: #ca8a04;
+  background: color-mix(in srgb, #eab308 20%, transparent);
+}
+
+.stk-qty.green {
+  color: #16a34a;
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+}
+
+/* Narrower inventory table on phones, so there is little or no side scrolling */
+@media (max-width: 700px) {
+  .adm-table.stk-table {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+
+  .adm-table.stk-table th {
+    padding: 8px 6px;
+    font-size: 0.62rem;
+    letter-spacing: 0;
+  }
+
+  .adm-table.stk-table td {
+    padding: 8px 6px;
+  }
+
+  .adm-table.stk-table td:first-child {
+    max-width: 110px;
+    word-break: break-word;
+  }
+
+  .stk-qty {
+    min-width: 0;
+    padding: 2px 8px;
+  }
+}
+
+/* ===== Plus / minus on the stock ===== */
+.stk-adj {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stk-adj-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-text);
+  background: var(--color-bg);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.stk-adj-btn:hover:not(:disabled) {
+  color: #fff;
+  border-color: transparent;
+  background: var(--gradient-primary);
+}
+
+.stk-adj-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stk-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 14px;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+
+.stk-step-btn {
+  min-width: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.stk-step-btn.active {
+  color: #fff;
+  border-color: transparent;
+  background: var(--gradient-brand);
+}
+
+@media (max-width: 700px) {
+  .stk-adj {
+    gap: 3px;
+  }
+
+  .stk-adj-btn {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* mobile-fix-v1 */
+@media (max-width: 560px) {
+  .stk-profit-top {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .stk-profit-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .stk-profit-value {
+    overflow-wrap: anywhere;
+  }
+}

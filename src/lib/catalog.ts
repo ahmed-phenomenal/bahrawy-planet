@@ -63,6 +63,19 @@ function coverOf(b: any): string | null {
   return null;
 }
 
+// All the gallery images, main one first. Falls back to the cover for old books.
+function imagesOf(b: any): string[] {
+  const list: string[] = Array.isArray(b.images)
+    ? b.images
+        .filter((i: any) => i?.path)
+        .map((i: any) => FILES_URL + String(i.path).replace(/^\/+/, ""))
+    : [];
+  if (list.length) return list;
+
+  const cover = coverOf(b);
+  return cover ? [cover] : [];
+}
+
 // Laravel returns decimals as strings ("350.00"), so every number goes through Number()
 function toBook(b: any): Book {
   return {
@@ -79,6 +92,7 @@ function toBook(b: any): Book {
     year: Number(b.year ?? 0),
     publisher: b.publisher ?? "",
     coverUrl: coverOf(b),
+    images: imagesOf(b),
   };
 }
 
@@ -89,6 +103,7 @@ export async function getBooks(): Promise<Book[]> {
 
 // Note: opening a book page does NOT count a view (the ViewCounter does it once per browser)
 export async function getBook(id: string): Promise<Book | null> {
+  if (!/^\d+$/.test(id)) return null;
   const data = await get<any>(`/books/${id}`);
   return data ? toBook(data) : null;
 }

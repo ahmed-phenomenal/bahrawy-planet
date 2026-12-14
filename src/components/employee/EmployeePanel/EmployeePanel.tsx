@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, LogIn, LogOut, ShoppingCart } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  CalendarCheck,
+  LogIn,
+  LogOut,
+  ShoppingCart,
+} from "lucide-react";
+import CheckoutAlert from "@/components/employee/CheckoutAlert/CheckoutAlert";
 import SaleForm from "@/components/SaleForm/SaleForm";
 import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
 import { formatMoney } from "@/lib/money";
@@ -13,7 +21,13 @@ import { WEEK_DAYS } from "@/lib/week";
 import "@/components/admin/admin-common.css";
 import "./EmployeePanel.css";
 
-type Employee = { id: number; loginId: string; name: string; role: string };
+type Employee = {
+  id: number;
+  loginId: string;
+  name: string;
+  role: string;
+  department: string;
+};
 
 export type AttendanceInfo = {
   date: string;
@@ -71,7 +85,7 @@ export default function EmployeePanel({
 
   const logout = async () => {
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
-    window.location.assign("/login");
+    window.location.assign("/staff-access");
   };
 
   const act = async (action: "check-in" | "check-out") => {
@@ -87,6 +101,7 @@ export default function EmployeePanel({
         return;
       }
       setAttendance(data.attendance);
+      window.dispatchEvent(new Event("bp-attendance-changed"));
       router.refresh();
     } catch {
       setError("Could not reach the server. Please try again.");
@@ -131,6 +146,8 @@ export default function EmployeePanel({
 
   const checkedIn = Boolean(attendance?.check_in);
   const checkedOut = Boolean(attendance?.check_out);
+  // Selling is allowed only between the check-in and the check-out
+  const canSell = checkedIn && !checkedOut;
 
   const myShifts = WEEK_DAYS.map((_, i) =>
     normalizeShift(today.week.find((w) => w.weekday === i)?.shift)
@@ -158,6 +175,21 @@ export default function EmployeePanel({
             year: "numeric",
           })}
         </p>
+
+        <div className="emp-chips">
+          <span className="emp-chip">
+            <Briefcase size={16} />
+            <small>Role</small>
+            <strong>{employee.role}</strong>
+          </span>
+          {employee.department && (
+            <span className="emp-chip">
+              <Building2 size={16} />
+              <small>Department</small>
+              <strong>{employee.department}</strong>
+            </span>
+          )}
+        </div>
 
         <div className="emp-tabs">
           <button
@@ -294,7 +326,29 @@ export default function EmployeePanel({
 
         {tab === "sales" && (
           <>
-            <SaleForm books={books} />
+            {canSell ? (
+              <SaleForm books={books} />
+            ) : (
+              <div className="adm-card emp-section">
+                <h2 className="adm-card-title">Sales are locked</h2>
+                <p className="emp-note red">
+                  {checkedOut
+                    ? "You already checked out today, so you cannot record sales anymore."
+                    : "Check in first. You can only record sales between your check-in and your check-out."}
+                </p>
+                {!checkedOut && (
+                  <div className="emp-actions" style={{ marginTop: 16 }}>
+                    <button
+                      className="adm-btn adm-btn-primary"
+                      onClick={() => setTab("attendance")}
+                    >
+                      <CalendarCheck size={18} />
+                      Go to Attendance
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="adm-card emp-section">
               <h2 className="adm-card-title">
@@ -331,6 +385,8 @@ export default function EmployeePanel({
           </>
         )}
       </main>
+
+      <CheckoutAlert />
     </div>
   );
 }

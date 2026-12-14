@@ -1,0 +1,43 @@
+.bp-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.bp-loader-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 5px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+  border-top-color: var(--color-primary);
+  border-right-color: var(--color-accent);
+  animation: bpLoaderSpin 0.8s linear infinite;
+}
+
+/* Only for screen readers */
+.bp-loader-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes bpLoaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-loader-ring {
+    animation-duration: 2s;
+  }
+}

@@ -101,3 +101,14 @@
   background: var(--gradient-brand);
   border-color: transparent;
 }
+
+/* mobile-fix-v1 */
+@media (max-width: 560px) {
+  .sales-search .adm-input {
+    padding: 14px 14px 14px 46px;
+  }
+
+  .sales-search svg {
+    left: 14px;
+  }
+}

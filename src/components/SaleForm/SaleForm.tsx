@@ -3,6 +3,10 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Bike, Search, ShoppingBag, Store, X } from "lucide-react";
+import ItemTypeRadio, {
+  ITEM_TYPE_LABELS,
+} from "@/components/ItemTypeRadio/ItemTypeRadio";
+import type { ProductType } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
 import {
   DELIVERY_FEE,
@@ -14,13 +18,16 @@ import "@/components/admin/admin-common.css";
 import "./SaleForm.css";
 
 type Props = {
-  books: StaffBook[];
+  books: StaffBook[]; // books and the other 3 types together
   onRecorded?: (sale: SaleRow) => void;
 };
 
 type Channel = "spot" | "delivery";
 
-const LOW_STOCK = 15;
+// Red: 0 to 3 copies, yellow: 4 to 7, green: 8 or more
+function stockLevel(n: number) {
+  return n <= 3 ? "red" : n <= 7 ? "yellow" : "green";
+}
 
 export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
   const router = useRouter();
@@ -28,12 +35,13 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
 
   const [books, setBooks] = useState<StaffBook[]>(initialBooks);
   const [prevInitial, setPrevInitial] = useState(initialBooks);
-  // The server sent fresh books (after router.refresh): use them
+  // The server sent fresh items (after router.refresh): use them
   if (prevInitial !== initialBooks) {
     setPrevInitial(initialBooks);
     setBooks(initialBooks);
   }
 
+  const [type, setType] = useState<ProductType>("books");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [quantity, setQuantity] = useState("1");
@@ -44,11 +52,16 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
     null
   );
 
-  const book = books.find((b) => b.id === selectedId) ?? null;
+  const label = ITEM_TYPE_LABELS[type];
+  const isBooks = type === "books";
+
+  // Ids are only unique inside one type, so the type is always part of the lookup
+  const ofType = books.filter((b) => b.type === type);
+  const item = ofType.find((b) => b.id === selectedId) ?? null;
   const qty = Math.max(1, Math.floor(Number(quantity)) || 1);
 
   const term = search.trim().toLowerCase();
-  const visible = books.filter(
+  const visible = ofType.filter(
     (b) =>
       !term ||
       b.title.toLowerCase().includes(term) ||
@@ -56,9 +69,17 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
       b.category.toLowerCase().includes(term)
   );
 
-  const subtotal = book ? book.price * qty : 0;
+  const subtotal = item ? item.price * qty : 0;
   const deliveryFee = channel === "delivery" ? DELIVERY_FEE : 0;
-  const total = book ? subtotal + deliveryFee : 0;
+  const total = item ? subtotal + deliveryFee : 0;
+
+  const changeType = (next: ProductType) => {
+    setType(next);
+    setSelectedId(null);
+    setSearch("");
+    setQuantity("1");
+    setMessage(null);
+  };
 
   const choose = (id: number) => {
     setSelectedId(id);
@@ -71,16 +92,16 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
     e.preventDefault();
     setMessage(null);
 
-    if (!book) {
-      setMessage({ ok: false, text: "Choose a book from the table first." });
+    if (!item) {
+      setMessage({ ok: false, text: "Choose an item from the table first." });
       return;
     }
-    if (book.stock === 0) {
-      setMessage({ ok: false, text: "This book is out of stock." });
+    if (item.stock === 0) {
+      setMessage({ ok: false, text: "This item is out of stock." });
       return;
     }
-    if (qty > book.stock) {
-      setMessage({ ok: false, text: `Only ${book.stock} left in storage.` });
+    if (qty > item.stock) {
+      setMessage({ ok: false, text: `Only ${item.stock} left.` });
       return;
     }
     if (channel === "delivery" && !address.trim()) {
@@ -94,7 +115,8 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          book_id: book.id,
+          type: item.type,
+          item_id: item.id,
           quantity: qty,
           channel,
           address: channel === "delivery" ? address.trim() : null,
@@ -110,7 +132,9 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
       // The storage count comes back from the database
       setBooks((prev) =>
         prev.map((b) =>
-          b.id === book.id ? { ...b, stock: Number(data.in_stock) } : b
+          b.id === item.id && b.type === item.type
+            ? { ...b, stock: Number(data.in_stock) }
+            : b
         )
       );
       setMessage({
@@ -132,9 +156,13 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
 
   return (
     <>
-      {/* ---------- Books available now ---------- */}
+      {/* ---------- Items available now ---------- */}
       <div className="adm-card sf-card">
-        <h2 className="adm-card-title">Books Available ({books.length})</h2>
+        <h2 className="adm-card-title">
+          {label} Available ({ofType.length})
+        </h2>
+
+        <ItemTypeRadio value={type} onChange={changeType} disabled={busy} />
 
         <div className="sf-search">
           <Search size={18} />
@@ -142,43 +170,53 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
             className="adm-input"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by title, author or category..."
-            aria-label="Search books"
+            placeholder={
+              isBooks
+                ? "Search by title, author or category..."
+                : "Search by title..."
+            }
+            aria-label="Search items"
           />
         </div>
 
         <div className="adm-table-wrap sf-table-scroll">
-          <table className="adm-table sf-table">
+          <table className="adm-table sf-table sf-narrow">
             <thead>
               <tr>
-                <th>Book</th>
-                <th>Category</th>
+                <th>{isBooks ? "Book" : "Item"}</th>
+                {isBooks && <th>Category</th>}
                 <th>Price</th>
-                <th>In storage</th>
+                <th>Stock</th>
                 <th aria-label="Sell" />
               </tr>
             </thead>
             <tbody>
               {visible.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="sf-empty">
-                    {books.length === 0
-                      ? "No books found. Check that the backend is running."
-                      : "No book matches your search."}
+                  <td colSpan={isBooks ? 5 : 4} className="sf-empty">
+                    {ofType.length === 0
+                      ? isBooks
+                        ? "No books found. Check that the backend is running."
+                        : `No ${label.toLowerCase()} added yet.`
+                      : "Nothing matches your search."}
                   </td>
                 </tr>
               )}
               {visible.map((b) => (
                 <tr
-                  key={b.id}
+                  key={`${b.type}-${b.id}`}
                   className={b.id === selectedId ? "sf-row-selected" : ""}
                 >
                   <td>
                     <strong>{b.title}</strong>
-                    <br />
-                    <small>by {b.author}</small>
+                    {isBooks && (
+                      <>
+                        <br />
+                        <small>by {b.author}</small>
+                      </>
+                    )}
                   </td>
-                  <td>{b.category}</td>
+                  {isBooks && <td>{b.category}</td>}
                   <td>{formatMoney(b.price)}</td>
                   <td>
                     {b.stock === 0 ? (
@@ -186,13 +224,7 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
                         Out of stock
                       </span>
                     ) : (
-                      <span
-                        className={`adm-badge ${
-                          b.stock <= LOW_STOCK
-                            ? "adm-badge-orange"
-                            : "adm-badge-green"
-                        }`}
-                      >
+                      <span className={`sf-qty ${stockLevel(b.stock)}`}>
                         {b.stock}
                       </span>
                     )}
@@ -221,27 +253,28 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
 
         <form ref={formRef} onSubmit={submit} className="sf-form">
           <div className="sf-full">
-            <span className="adm-label">Selected book</span>
-            {book ? (
+            <span className="adm-label">Selected item</span>
+            {item ? (
               <div className="sf-selected">
                 <div>
-                  <strong>{book.title}</strong>
+                  <strong>{item.title}</strong>
                   <small>
-                    {formatMoney(book.price)} · In storage: {book.stock}
+                    {ITEM_TYPE_LABELS[item.type]} · {formatMoney(item.price)} ·
+                    Stock: {item.stock}
                   </small>
                 </div>
                 <button
                   type="button"
                   className="sf-clear"
                   onClick={() => setSelectedId(null)}
-                  aria-label="Clear selected book"
+                  aria-label="Clear selected item"
                 >
                   <X size={18} />
                 </button>
               </div>
             ) : (
               <p className="sf-placeholder">
-                Press <strong>Sell</strong> next to a book in the table above.
+                Press <strong>Sell</strong> next to an item in the table above.
               </p>
             )}
           </div>
@@ -254,7 +287,7 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
               id="sale-qty"
               type="number"
               min="1"
-              max={book?.stock || undefined}
+              max={item?.stock || undefined}
               className="adm-input"
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
@@ -302,8 +335,8 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
 
           <div className="sf-summary sf-full">
             <div>
-              <span>Book{qty > 1 ? ` (x${qty})` : ""}</span>
-              <strong>{book ? formatMoney(subtotal) : "-"}</strong>
+              <span>Item{qty > 1 ? ` (x${qty})` : ""}</span>
+              <strong>{item ? formatMoney(subtotal) : "-"}</strong>
             </div>
             <div>
               <span>Delivery fee</span>
@@ -311,7 +344,7 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
             </div>
             <div className="sf-total">
               <span>Total</span>
-              <strong>{book ? formatMoney(total) : "-"}</strong>
+              <strong>{item ? formatMoney(total) : "-"}</strong>
             </div>
           </div>
 
@@ -319,7 +352,7 @@ export default function SaleForm({ books: initialBooks, onRecorded }: Props) {
             <button
               type="submit"
               className="adm-btn adm-btn-accent"
-              disabled={busy || !book}
+              disabled={busy || !item}
             >
               {busy ? "Saving..." : "Record Sale"}
             </button>

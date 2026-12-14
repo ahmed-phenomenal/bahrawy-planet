@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import DatePicker from "@/components/admin/DatePicker/DatePicker";
+import { todayStr } from "@/lib/time";
 import "./AttendanceView.css";
 
 export type AttendanceRow = {
@@ -47,6 +49,8 @@ const BADGE: Record<string, string> = {
 
 export default function AttendanceView({ initial }: { initial: AttendanceData | null }) {
   const [data, setData] = useState<AttendanceData | null>(initial);
+  // The store's today (from the server), used to mark today in the calendar
+  const [today] = useState(initial?.date ?? todayStr());
   // The date comes from the server, so it is the store's date (Cairo), not the visitor's clock
   const [date, setDate] = useState(initial?.date ?? "");
   const [status, setStatus] = useState("All");
@@ -68,7 +72,7 @@ export default function AttendanceView({ initial }: { initial: AttendanceData | 
       });
 
       if (res.status === 401) {
-        window.location.href = "/login";
+        window.location.href = "/staff-access";
         return;
       }
       if (!res.ok) throw new Error("failed");
@@ -125,15 +129,13 @@ export default function AttendanceView({ initial }: { initial: AttendanceData | 
           </div>
 
           <div className="att-filters">
-            <input
-              type="date"
-              className="adm-input"
+            <DatePicker
               value={date}
-              onChange={(e) => {
-                setDate(e.target.value);
-                if (e.target.value) load(e.target.value);
+              today={today}
+              onChange={(d) => {
+                setDate(d);
+                load(d);
               }}
-              aria-label="Date"
             />
 
             <select

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EmployeePage() {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect("/staff-access");
   if (session.role === "admin") redirect("/admin");
 
   let today: TodayData | null = null;
@@ -21,7 +21,7 @@ export default async function EmployeePage() {
     else if (res.ok) today = (await res.json()) as TodayData;
   } catch {}
 
-  if (unauthorized) redirect("/login");
+  if (unauthorized) redirect("/staff-access");
 
   if (!today) {
     return (
@@ -45,6 +45,7 @@ export default async function EmployeePage() {
         loginId: session.loginId ?? "",
         name: session.name,
         role: session.jobTitle ?? "Employee",
+        department: session.department ?? "",
       }}
       today={today}
       books={books}

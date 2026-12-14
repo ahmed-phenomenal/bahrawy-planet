@@ -1,0 +1,69 @@
+.vwa-card {
+  margin-bottom: 24px;
+}
+
+.vwa-total {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.vwa-total strong {
+  color: var(--color-text);
+}
+
+.vwa-error {
+  font-weight: 600;
+  color: var(--color-red);
+}
+
+.vwa-empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.vwa-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.2s ease;
+}
+
+.vwa-list.loading {
+  opacity: 0.55;
+}
+
+.vwa-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.vwa-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vwa-track {
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.vwa-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gradient-brand);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -23,7 +23,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(11, 17, 32, 0.7);
+  background: rgba(11, 17, 32, 0.72);
 }
 
 .hero-inner {
@@ -32,30 +32,8 @@
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
-  padding: 64px 24px;
+  padding: 16px 24px 20px;
   text-align: center;
-}
-
-.hero-badge {
-  display: inline-block;
-  padding: 6px 16px;
-  margin-bottom: 20px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
-}
-
-.hero-title {
-  margin: 0 0 20px;
-  font-family: var(--font-playfair), serif;
-  font-size: clamp(2.8rem, 7vw, 5.5rem);
-  line-height: 1.05;
-  font-weight: 700;
-  color: #fff;
 }
 
 .hero-highlight {
@@ -65,22 +43,223 @@
   color: transparent;
 }
 
-.hero-description {
+/* ---------- hg = hero galaxy (own names, so the space background is not touched) ---------- */
+.hg {
+  position: relative;
+  /* Fits the screen height so the whole picture shows without scrolling */
+  width: min(100%, clamp(240px, calc(100svh - var(--navbar-height) - 190px), 440px));
+  aspect-ratio: 1;
+  margin: 34px auto 30px;
+  container-type: inline-size;
+  animation: fadeIn 1s ease both;
+}
+
+.hg-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hg-arrows line {
+  stroke: #7dd3fc;
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  stroke-dasharray: 2 1.6;
+  animation: hgArrowFlow 1.2s linear infinite;
+}
+
+.hg-ring {
+  position: absolute;
+  top: 26%;
+  left: 26%;
+  width: 48%;
+  height: 48%;
+  border-radius: 50%;
+  border: 1px dashed rgba(125, 211, 252, 0.45);
+  animation: hgSpin 24s linear infinite;
+}
+
+.hg-moon {
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #fbbf24 60%, #b45309);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+}
+
+.hg-core {
+  position: absolute;
+  top: 30%;
+  left: 30%;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2%;
+  padding: 7%;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.35), transparent 32%),
+    radial-gradient(circle at 50% 50%, #38bdf8, #1d4ed8 58%, #1e1b4b 100%);
+  animation: hgGlow 4s ease-in-out infinite;
+}
+
+.hg-welcome {
+  font-size: max(0.8rem, 3.2cqi);
+  font-weight: 600;
+  color: #e0f2fe;
+}
+
+.hg-name {
+  margin: 0;
+  font-family: var(--font-playfair), serif;
+  font-size: max(1.05rem, 5.4cqi);
+  line-height: 1.15;
+  font-weight: 700;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.hg-planet {
+  position: absolute;
+  width: 20%;
+  color: #fff;
+  animation: hgFloat 5s ease-in-out infinite;
+}
+
+.hg-ts { top: 2%; inset-inline-start: 2%; }
+.hg-te { top: 2%; inset-inline-end: 2%; animation-delay: -1.25s; }
+.hg-bs { bottom: 2%; inset-inline-start: 2%; animation-delay: -2.5s; }
+.hg-be { bottom: 2%; inset-inline-end: 2%; animation-delay: -3.75s; }
+
+.hg-ball {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset -6px -8px 16px rgba(0, 0, 0, 0.35), 0 0 22px rgba(255, 255, 255, 0.18);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hg-ball svg {
+  width: 42%;
+  height: 42%;
+}
+
+.hg-books .hg-ball {
+  background: radial-gradient(circle at 30% 30%, #fdba74, #f97316 55%, #9a3412);
+}
+.hg-gifts .hg-ball {
+  background: radial-gradient(circle at 30% 30%, #f9a8d4, #ec4899 55%, #831843);
+}
+.hg-toys .hg-ball {
+  background: radial-gradient(circle at 30% 30%, #86efac, #22c55e 55%, #14532d);
+}
+.hg-accessories .hg-ball {
+  background: radial-gradient(circle at 30% 30%, #d8b4fe, #a855f7 55%, #581c87);
+}
+
+.hg-planet:hover .hg-ball {
+  transform: scale(1.08);
+  box-shadow: inset -6px -8px 16px rgba(0, 0, 0, 0.35), 0 0 32px rgba(255, 255, 255, 0.45);
+}
+
+.hg-label {
+  position: absolute;
+  left: 50%;
+  width: 170%;
+  transform: translateX(-50%);
+  font-size: max(0.72rem, 2.6cqi);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.hg-ts .hg-label,
+.hg-te .hg-label {
+  bottom: calc(100% + 6px);
+}
+
+.hg-bs .hg-label,
+.hg-be .hg-label {
+  top: calc(100% + 6px);
+}
+
+.hg-tagline {
   max-width: 560px;
-  margin: 0 auto 32px;
-  font-size: 1.15rem;
-  line-height: 1.7;
+  margin: 0 auto;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.6;
   color: #e2e8f0;
 }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
+@keyframes hgSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* ---------- Buttons ---------- */
+@keyframes hgArrowFlow {
+  to {
+    stroke-dashoffset: -3.6;
+  }
+}
+
+@keyframes hgFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes hgGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.45), inset -14px -18px 36px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 80px rgba(56, 189, 248, 0.75), inset -14px -18px 36px rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg *,
+  .hg-arrows line {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    min-height: auto;
+  }
+
+  .hero-inner {
+    padding: 32px 16px 44px;
+  }
+
+  .hg {
+    margin: 40px auto 36px;
+  }
+}
+
+/* ---------- Buttons (used in other places too) ---------- */
 .btn {
   display: inline-block;
   padding: 14px 32px;
@@ -160,7 +339,6 @@
   gap: 28px;
 }
 
-/* Keep the three cards the same height */
 .features-grid .reveal,
 .features-grid .reveal-inner {
   height: 100%;
@@ -214,5 +392,30 @@
 
   .features {
     padding: 64px 0;
+  }
+}
+
+/* mobile-fix-v1 */
+@media (max-width: 480px) {
+  .hero-inner {
+    padding: 24px 12px 36px;
+  }
+
+  .hg-core {
+    padding: 4%;
+  }
+
+  .hg-name {
+    font-size: max(0.9rem, 5cqi);
+    overflow-wrap: anywhere;
+  }
+
+  .hg-welcome {
+    font-size: max(0.7rem, 3cqi);
+  }
+
+  .hg-label {
+    width: 150%;
+    font-size: max(0.68rem, 2.6cqi);
   }
 }

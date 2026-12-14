@@ -1,19 +1,23 @@
-import Home from "@/components/Home/Home";
-import About from "@/components/About/About";
-import Books from "@/components/Books/Books";
+import Shop from "@/components/Shop/Shop";
 import Footer from "@/components/Footer/Footer";
-import { getBooks, getGroups } from "@/lib/catalog";
+import { getBooks } from "@/lib/catalog";
+import { isProductType } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
-  const [books, groups] = await Promise.all([getBooks(), getGroups()]);
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const params = await searchParams;
+  const raw = Array.isArray(params.type) ? params.type[0] : params.type;
+  const type = isProductType(raw) ? raw : "books";
+  const books = await getBooks();
 
   return (
     <>
-      <Home />
-      <About />
-      <Books books={books} groups={groups} />
+      <Shop key={type} books={books} initialType={type} />
       <Footer />
     </>
   );

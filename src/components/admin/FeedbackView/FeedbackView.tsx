@@ -51,7 +51,7 @@ export default function FeedbackView({ initial, failed = false }: Props) {
       });
 
       if (res.status === 401) {
-        window.location.href = "/login";
+        window.location.href = "/staff-access";
         return;
       }
       if (!res.ok) throw new Error("failed");
@@ -84,7 +84,7 @@ export default function FeedbackView({ initial, failed = false }: Props) {
       });
 
       if (res.status === 401) {
-        window.location.href = "/login";
+        window.location.href = "/staff-access";
         return;
       }
       if (!res.ok) throw new Error("failed");

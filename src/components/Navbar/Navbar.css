@@ -205,3 +205,64 @@
     font-size: 1.2rem;
   }
 }
+
+/* mobile-fix-v1 */
+@media (max-width: 768px) {
+  .navbar-links {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .navbar-logo {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .navbar-logo img {
+    height: 34px;
+  }
+
+  .navbar-name {
+    min-width: 0;
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .navbar-right .theme-toggle,
+  .navbar-right .navbar-cart {
+    width: 36px;
+    height: 36px;
+  }
+
+  .navbar-right .lang-switch {
+    height: 36px;
+    min-width: 40px;
+    padding: 0 10px;
+    font-size: 0.85rem;
+  }
+
+  .navbar-toggle {
+    padding: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navbar-name {
+    font-size: 0.85rem;
+  }
+}

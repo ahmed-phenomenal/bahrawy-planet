@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Eye, UserCheck, Users } from "lucide-react";
+import LowStockBox, {
+  type LowStockBook,
+} from "@/components/admin/LowStockBox/LowStockBox";
+import ViewsAnalytics from "@/components/admin/ViewsAnalytics/ViewsAnalytics";
 import "./DashboardView.css";
 
 export type DashboardData = {
@@ -11,6 +15,7 @@ export type DashboardData = {
     present_today: number;
   };
   category_views: { name: string; views: number }[];
+  low_stock: LowStockBook[];
   feedback: {
     count: number;
     average_rating: number;
@@ -32,9 +37,9 @@ export default function DashboardView({ data }: { data: DashboardData | null }) 
   }
 
   const { stats, category_views: categoryViews, feedback } = data;
+  const lowStock = data.low_stock ?? [];
 
-  // Math.max(1, ...) so the bars never divide by zero when nobody viewed a book yet
-  const maxViews = Math.max(1, ...categoryViews.map((c) => c.views));
+  // dash-views-removed: the bars now live in ViewsAnalytics
   const totalViews = categoryViews.reduce((sum, c) => sum + c.views, 0);
 
   const cards = [
@@ -74,31 +79,10 @@ export default function DashboardView({ data }: { data: DashboardData | null }) 
         })}
       </div>
 
-      <div className="dash-grid">
-        <div className="adm-card">
-          <h2 className="adm-card-title">Category Views Analytics</h2>
-          <p className="dash-total">
-            {totalViews.toLocaleString("en-US")} book page views in total (each
-            visitor browser is counted once per book)
-          </p>
+      <LowStockBox books={lowStock} />
 
-          <div className="dash-bars">
-            {categoryViews.map((c) => (
-              <div key={c.name} className="dash-bar-row">
-                <div className="dash-bar-head">
-                  <span>{c.name}</span>
-                  <strong>{c.views.toLocaleString("en-US")}</strong>
-                </div>
-                <div className="dash-bar-track">
-                  <div
-                    className="dash-bar-fill"
-                    style={{ width: `${(c.views / maxViews) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="dash-grid">
+        <ViewsAnalytics />
 
         <div className="adm-card">
           <h2 className="adm-card-title">Recent Feedback</h2>

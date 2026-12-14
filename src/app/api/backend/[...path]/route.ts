@@ -10,7 +10,7 @@ async function handle(req: Request, ctx: Ctx) {
   }
 
   const { path } = await ctx.params;
-  if (path.some((p) => p === ".." || p === "." || p.includes("/"))) {
+  if (path.some((p) => !/^[A-Za-z0-9_-]+$/.test(p))) {
     return NextResponse.json({ message: "Bad path" }, { status: 400 });
   }
 

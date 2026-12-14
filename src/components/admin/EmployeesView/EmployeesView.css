@@ -115,6 +115,16 @@
   color: var(--color-muted);
 }
 
+.ev-hint {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
 .ev-actions {
   display: flex;
   align-items: center;
@@ -173,5 +183,22 @@
 
   .ev-cred span {
     grid-column: 1 / -1;
+  }
+}
+
+/* mobile-fix-v1 */
+.ev-cred code,
+.ev-id {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .ev-cred code {
+    font-size: 1rem;
+  }
+
+  .ev-actions {
+    flex-wrap: wrap;
   }
 }

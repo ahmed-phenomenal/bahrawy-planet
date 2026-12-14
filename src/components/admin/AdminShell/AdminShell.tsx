@@ -17,6 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
+import LowStockAlert from "@/components/admin/LowStockAlert/LowStockAlert";
 import "../admin-common.css";
 import "./AdminShell.css";
 
@@ -44,7 +45,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
-    router.push("/login");
+    router.push("/staff-access");
     router.refresh();
   };
 
@@ -113,6 +114,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className={`adm-content ${collapsed ? "full" : ""}`}>{children}</div>
+
+      <LowStockAlert />
     </div>
   );
 }
